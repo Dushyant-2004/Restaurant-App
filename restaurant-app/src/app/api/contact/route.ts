@@ -2,7 +2,22 @@ import { NextRequest, NextResponse } from "next/server";
 
 import { z } from "zod";
 
-import { getDatabase } from "@/lib/db";
+import { Db, MongoClient } from "mongodb";
+
+const mongoUri = process.env.MONGODB_URI;
+const mongoDbName = process.env.MONGODB_DB ?? "restaurant";
+
+let mongoClientPromise: Promise<MongoClient> | undefined;
+
+async function getDatabase(): Promise<Db> {
+  if (!mongoUri) {
+    throw new Error("MONGODB_URI is not configured");
+  }
+
+  mongoClientPromise ??= new MongoClient(mongoUri).connect();
+
+  return (await mongoClientPromise).db(mongoDbName);
+}
 
 /* ============================================================
    CONTACT FORM VALIDATION
