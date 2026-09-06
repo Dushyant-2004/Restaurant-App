@@ -6,7 +6,7 @@ A modern Indian restaurant website built with Next.js 16, React 19, TypeScript, 
 
 - **Frontend:** Next.js (App Router), React 19, TypeScript, Tailwind CSS v4
 - **Backend:** Next.js API routes, validated with Zod
-- **Database:** a small JSON file (`data/db.json`), read and written with Node's built-in `fs` module — no database server or database configuration is required
+- **Database:** MongoDB, accessed through the official `mongodb` driver
 - **Fonts:** Fraunces (display) + Inter (body), bundled via `@fontsource` (no external font requests)
 - **Authentication:** NextAuth with Google OAuth
 - **Payments:** Razorpay test/live checkout with server-side order verification
@@ -18,7 +18,7 @@ npm install
 npm run dev
 ```
 
-Visit http://localhost:3000. `data/db.json` is created and seeded with the menu automatically on first run.
+Visit http://localhost:3000. The MongoDB database is seeded with the menu automatically when the `menuItems` collection is empty.
 
 ## Environment variables
 
@@ -34,9 +34,11 @@ RAZORPAY_KEY_SECRET=your-razorpay-key-secret
 EMAILJS_SERVICE_ID=your-emailjs-service-id
 EMAILJS_CONTACT_TEMPLATE_ID=your-emailjs-template-id
 EMAILJS_PUBLIC_KEY=your-emailjs-public-key
+MONGODB_URI=your-mongodb-connection-string
+MONGODB_DB=restaurant
 ```
 
-The JSON database works without MongoDB or any `MONGODB_*` variables. Never commit real credentials to the repository.
+Never commit real credentials to the repository. Add the MongoDB variables to the deployment environment as well as local `.env.local`.
 
 ## Why a JSON file instead of SQLite/Postgres?
 

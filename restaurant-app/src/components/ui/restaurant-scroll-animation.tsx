@@ -31,8 +31,8 @@ type IntroStage =
 ============================================================ */
 
 export function RestaurantScrollAnimation({
-  videoSrc = "https://res.cloudinary.com/dsuwzuaxp/video/upload/cinematic_drone_videos_shew9q.mp4",
-  posterSrc = "https://res.cloudinary.com/dsuwzuaxp/video/upload/cinematic_drone_videos_shew9q.jpg",
+  videoSrc = "https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4",
+  posterSrc = "https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?w=1600&auto=format&fit=crop&q=85",
   className = "",
 }: RestaurantScrollAnimationProps) {
   /* ==========================================================
