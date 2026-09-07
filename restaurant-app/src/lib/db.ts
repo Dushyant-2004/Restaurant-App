@@ -12,6 +12,7 @@ const mongoDbName = process.env.MONGODB_DB ?? "restaurant";
 
 let mongoClientPromise: Promise<MongoClient> | undefined;
 
+
 export interface DbShape {
   menuItems: MenuItem[];
   reservations: Reservation[];
@@ -72,3 +73,4 @@ export async function saveDb(data: DbShape): Promise<void> {
       : Promise.resolve(),
   ]);
 }
+
