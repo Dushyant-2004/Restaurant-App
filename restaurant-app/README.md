@@ -1,115 +1,102 @@
 # Ember & Saffron
 
-A modern Indian restaurant website built with Next.js 16, React 19, TypeScript, and Tailwind CSS v4. It includes menu browsing, reservations, customer authentication, Razorpay checkout, contact forms, and protected admin reservation management.
+A restaurant website built with Next.js 16, React 19, TypeScript, and Tailwind CSS v4. It includes menu browsing, reservations, Google customer sign-in, an admin reservation dashboard, contact forms, and Razorpay checkout.
 
-## Stack
+## Tech stack
 
-- **Frontend:** Next.js (App Router), React 19, TypeScript, Tailwind CSS v4
-- **Backend:** Next.js API routes, validated with Zod
-- **Database:** MongoDB, accessed through the official `mongodb` driver
-- **Fonts:** Fraunces (display) + Inter (body), bundled via `@fontsource` (no external font requests)
-- **Authentication:** NextAuth with Google OAuth
-- **Payments:** Razorpay test/live checkout with server-side order verification
+- **Frontend and API:** Next.js App Router, React, TypeScript
+- **Styling:** Tailwind CSS v4
+- **Database:** MongoDB, using the official Node.js driver
+- **Validation:** Zod
+- **Authentication:** NextAuth with Google sign-in and admin credentials
+- **Payments:** Razorpay orders and server-side payment-signature verification
+- **Contact notifications:** EmailJS
+- **Fonts:** Fraunces and Inter, bundled locally with `@fontsource`
 
 ## Getting started
 
-```bash
-npm install
-npm run dev
-```
+1. Install dependencies:
 
-Visit http://localhost:3000. The MongoDB database is seeded with the menu automatically when the `menuItems` collection is empty.
+   ```bash
+   npm install
+   ```
+
+2. Create `.env.local` in the project root and configure the variables below.
+3. Start the development server:
+
+   ```bash
+   npm run dev
+   ```
+
+Visit [http://localhost:3000](http://localhost:3000). The menu is seeded from `src/lib/seed-data.ts` when the MongoDB `menuItems` collection is empty.
 
 ## Environment variables
 
-Create `.env.local` in the project root. Configure the values required for the features you use:
+Configure these values in `.env.local` for local development and in your hosting provider for deployment:
 
-```env
-AUTH_SECRET=your-random-secret
-AUTH_GOOGLE_ID=your-google-client-id
-AUTH_GOOGLE_SECRET=your-google-client-secret
-NEXT_PUBLIC_RAZORPAY_KEY_ID=your-razorpay-key-id
-RAZORPAY_KEY_ID=your-razorpay-key-id
-RAZORPAY_KEY_SECRET=your-razorpay-key-secret
-EMAILJS_SERVICE_ID=your-emailjs-service-id
-EMAILJS_CONTACT_TEMPLATE_ID=your-emailjs-template-id
-EMAILJS_PUBLIC_KEY=your-emailjs-public-key
-MONGODB_URI=your-mongodb-connection-string
-MONGODB_DB=restaurant
-```
+| Variable | Required for | Description |
+| --- | --- | --- |
+| `MONGODB_URI` | Database-backed features | MongoDB connection string. |
+| `MONGODB_DB` | Optional | Database name; defaults to `restaurant`. |
+| `AUTH_SECRET` | Authentication | Secret used by NextAuth to secure sessions. |
+| `AUTH_GOOGLE_ID` | Google sign-in | Google OAuth client ID. |
+| `AUTH_GOOGLE_SECRET` | Google sign-in | Google OAuth client secret. |
+| `ADMIN_EMAIL` | Admin login | Email address authorized for the admin dashboard. |
+| `ADMIN_PASSWORD` | Admin login | Password for the admin credentials login. Set a strong value. |
+| `RAZORPAY_KEY_ID` | Razorpay checkout | Razorpay key ID used by the server to create orders. |
+| `RAZORPAY_KEY_SECRET` | Razorpay checkout | Server-only secret used to create orders and verify payment signatures. |
+| `EMAILJS_SERVICE_ID` | Contact email notifications | EmailJS service ID. |
+| `EMAILJS_CONTACT_TEMPLATE_ID` | Contact email notifications | EmailJS template ID for contact messages. |
+| `EMAILJS_PUBLIC_KEY` | Contact email notifications | EmailJS public key. |
 
-Never commit real credentials to the repository. Add the MongoDB variables to the deployment environment as well as local `.env.local`.
+Google sign-in and EmailJS notifications need their corresponding provider credentials. Contact messages are still saved in MongoDB if EmailJS is not configured or email delivery fails. Never commit real credentials; keep `RAZORPAY_KEY_SECRET` and other secrets out of client-side code.
 
-## Why a JSON file instead of SQLite/Postgres?
+## Main features and API
 
-Native SQLite drivers (like `better-sqlite3`) ship a C++ addon that has to
-be compiled for your exact OS/CPU/Node version. On Windows that means
-installing the full Visual Studio "Desktop development with C++" workload
-just to run `npm install` — a multi-gigabyte download most people don't
-want for a restaurant site. A flat JSON file has **zero native
-dependencies**, so install never fails on any platform.
-
-This is fine for a small site like this. If you outgrow it due to concurrent
-reservations, advanced querying, or multi-server deployment, replace
-`src/lib/db.ts` with a hosted database such as Postgres, Turso, or Supabase.
+- `GET /api/menu` returns menu items. Add `?featured=true` to return featured items only.
+- `POST /api/reservations` validates and saves a reservation; `GET /api/reservations` returns recent reservations for the signed-in customer (or the requested email address).
+- `POST /api/contact` validates and saves a contact message, then attempts to send an EmailJS notification.
+- `POST /api/razorpay/create-order` creates an INR Razorpay order. The request amount is in rupees and is converted to paise on the server.
+- `POST /api/razorpay/verify` verifies the Razorpay payment signature on the server.
+- `/api/admin/reservations` provides protected admin reservation listing and confirmation.
+- `/api/auth/*` contains the NextAuth handlers.
 
 ## Project structure
 
-```
+```text
 src/
   app/
-    page.tsx              Home page (hero, carousel, story, menu preview, reservation CTA)
-    menu/page.tsx          Full menu page
-    reservations/page.tsx  Reservation form page
-    contact/page.tsx       Contact form page
-    checkout/page.tsx      Razorpay checkout page
-    admin/page.tsx         Protected admin dashboard
-    admin/login/page.tsx   Admin login page
-    api/
-      menu/route.ts         GET  /api/menu
-      reservations/route.ts GET/POST /api/reservations
-      contact/route.ts      GET/POST /api/contact
-      razorpay/             Create and verify payment orders
-      auth/                 NextAuth route handlers
-      admin/reservations/   Protected reservation management API
-  components/
-    ui/coverflow-carousel.tsx   3D coverflow carousel component
-    site/                       Nav, footer, forms, menu list
+    page.tsx                  Home page
+    menu/page.tsx             Menu
+    reservations/page.tsx     Reservation form and history
+    contact/page.tsx          Contact form
+    checkout/page.tsx         Razorpay checkout
+    admin/                    Admin dashboard and login
+    api/                      Menu, reservations, contact, payment, and auth APIs
+  components/                 Shared site and UI components
   lib/
-    db.ts          JSON file store: read/write + auto-seed
-    seed-data.ts    Starting menu content
-    menu.ts         Menu data-access helpers
-    types.ts        Shared types
-data/
-  db.json           Created automatically on first run — your live data
+    db.ts                     MongoDB connection and menu seeding
+    seed-data.ts              Initial menu items
+    menu.ts                   Menu data-access helpers
+    types.ts                  Shared types
 ```
 
 ## Customizing
 
-- **Menu items:** edit `src/lib/seed-data.ts`, then delete `data/db.json` and restart the dev server to reseed. Or edit `data/db.json` directly while the server isn't running.
-- **Colors/fonts:** design tokens live in `src/app/globals.css` under `:root` and `@theme inline`.
-- **Restaurant name, address, hours:** `src/components/site/nav.tsx` and `src/components/site/footer.tsx`.
-- **Admin access:** set the authorized admin email in `src/auth.ts`.
-
-## Viewing stored reservations/messages
-
-- `GET /api/reservations` — most recent 50 reservations, as JSON
-- `GET /api/contact` — most recent 50 contact messages, as JSON
-- `GET /api/admin/reservations` — recent reservations for the authorized admin
-
-Or just open `data/db.json` directly.
+- **Menu items:** edit `src/lib/seed-data.ts`. To reseed the menu, clear the MongoDB `menuItems` collection; it is populated again when the menu is next loaded.
+- **Colors and fonts:** edit the design tokens in `src/app/globals.css`.
+- **Restaurant details:** edit `src/components/site/nav.tsx` and `src/components/site/footer.tsx`.
+- **Admin access:** configure `ADMIN_EMAIL` and `ADMIN_PASSWORD` in the environment.
 
 ## Deploying
 
-`data/db.json` needs a writable, persistent filesystem, so deploy this to a
-normal Node server or a platform with persistent disk, such as a VPS,
-Railway, Render, or Fly.io. Serverless platforms with ephemeral filesystems
-may reset the database on cold starts; use a hosted database for those
-platforms.
+Deploy to a Node.js-compatible host and configure the environment variables above. The deployment must be able to connect to MongoDB; menu items, reservations, and contact messages are stored there, not in a local JSON file. Configure Google OAuth's allowed redirect URLs for the deployed domain if Google sign-in is enabled.
 
-## Production build
+## Available scripts
 
 ```bash
+npm run dev
+npm run lint
 npm run build
 npm run start
 ```

@@ -7,6 +7,7 @@ export const ADMIN_EMAIL =
 export const ADMIN_PASSWORD =
   process.env.ADMIN_PASSWORD || "EmberAdmin2026!";
 
+
 export const { handlers, signIn, signOut, auth } = NextAuth({
   providers: [
     Google({
