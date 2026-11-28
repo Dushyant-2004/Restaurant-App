@@ -14,6 +14,7 @@ import {
 type AuthMode = "signin" | "signup";
 
 interface AuthFuseProps {
+  initialMode?: AuthMode;
   onAuthenticated?: () => void;
 }
 
@@ -34,9 +35,11 @@ const RESTAURANT_QUOTES = [
 ========================================================== */
 
 export function AuthFuse({
+  initialMode = "signup",
   onAuthenticated,
 }: AuthFuseProps) {
-  const [mode, setMode] = useState<AuthMode>("signup");
+  const [mode, setMode] =
+    useState<AuthMode>(initialMode);
 
   const [showPassword, setShowPassword] =
     useState(false);

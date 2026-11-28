@@ -724,7 +724,7 @@ export function SiteNav() {
             ================================================== */
 
             <Link
-              href="/"
+              href="/login"
               className="inline-flex items-center gap-2 rounded-full border border-hairline px-4 py-2 text-xs font-semibold uppercase tracking-[0.12em] text-smoke transition-colors hover:border-saffron/50 hover:text-saffron"
             >
               <User size={14} />
@@ -939,7 +939,7 @@ export function SiteNav() {
               </div>
             ) : (
               <Link
-                href="/"
+                href="/login"
                 onClick={() =>
                   setMobileOpen(false)
                 }
